@@ -1,34 +1,55 @@
-# GoldenHour
+# GoldenHour — Road-Crash Emergency Response & Healthcare Accessibility
 
-**Getting road-crash victims to a hospital that can treat them, within the first hour.**
+**Road Safety Hackathon 2027 · Team WattIfWeWin · Theme: Emergency Care that Saves Crash Victims**
 
-GoldenHour is a web application with two parts:
+**Goal:** Help dispatch teams choose reachable, appropriately equipped hospitals and help health planners identify highway stretches where estimated travel to emergency care exceeds 60 minutes.
 
-- **Coverage Map:** for every kilometre of highway in a state, shows how long it takes to reach a hospital that can treat serious crash injuries. Each kilometre is coloured green (≤ 30 min), amber (30–60 min) or red (> 60 min), with statistics per district and per highway, a ranked list of *golden-hour gaps*, and a **what-if planner** that shows how coverage would change with a new trauma centre.
-- **Dispatch Assistant:** a dispatcher clicks a crash location and picks a severity. GoldenHour returns the **top 3 hospitals** with routes, ranked by travel time, trauma capability and cashless-scheme designation. It also explains when the nearest facility is the wrong choice, and suggests stabilising first when no suitable hospital is within the golden hour.
+[Quick start](#quick-start-5-minutes-demo-data) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Testing](docs/TESTING.md) · [Hackathon evaluation guide](docs/HACKATHON_SUBMISSION.md) · [Idea description](docs/IDEA_DESCRIPTION.md)
 
-> **Decision support only.** Capability levels are simplified and are not medical advice. Results are only as good as the hospital data you load; every hospital shows a data-confidence label.
+> **Prototype / decision support — not an emergency dispatch service.** GoldenHour does not detect crashes, summon ambulances, track vehicles, check live beds, predict survival or provide medically validated triage. In an actual emergency in India, contact the appropriate emergency service (112). Do not make care decisions solely from this prototype.
 
-| Coverage map | Dispatch |
+## At a glance
+
+| Feature | What reviewers can verify |
 |---|---|
-| ![Coverage](docs/screenshots/coverage.png) | ![Dispatch](docs/screenshots/dispatch.png) |
+| **Dispatch assistant** | Enter/click a crash location, select injury severity, compare up to 3 ranked hospital options with road-following routes |
+| **Coverage map** | Categorise highway segments by estimated travel time to a qualifying hospital: ≤30, 30–60, >60 minutes or unreachable |
+| **Golden-hour gap ranking** | Identify and inspect continuous road stretches beyond the threshold |
+| **What-if planner** | Simulate up to 5 hypothetical trauma-centre sites and quantify changed coverage |
+| **Hospital registry** | Manage capability flags, L1/L2/L3 levels, data confidence and CSV/OSM imports |
+| **Role-based access** | Administrator, dispatcher and planner roles |
 
-*(Screenshots use the fictional demo region. Map tiles were blocked in the test environment, which is why the background is grey.)*
+### Maharashtra demonstration snapshot — 20 December 2026
+
+The presentation and recorded demo use an imported Maharashtra OpenStreetMap road graph and **L3 (24×7 emergency-care) coverage**, not verified L1 trauma coverage. These figures are *outputs from the described dataset and configuration*, **not independently validated healthcare-access or mortality statistics**.
+
+| Prototype output | Recorded value |
+|---|---:|
+| Analysed highway network | ≈53,235 km / 65,227 sampled segments |
+| Highway estimated within 60 minutes of L3 care | 47% |
+| Highway estimated beyond 60 minutes | ≈28,203 km |
+| Median modelled time to qualifying care | 58 min |
+| OSM hospitals imported / tagged 24×7 emergency | 13,472 / 298 |
+| Hypothetical new centre near 20.05°N, 76.45°E | Coverage 47% → 47.8% in one recorded scenario |
+
+**Interpretation matters:** hospital details are unverified, 24×7 tags are incomplete, no L1 trauma hospitals were verified in this import, road times use assumed speed classes ×1.3, and district boundaries were not loaded. **Do not interpret 47% as Maharashtra's true emergency-care coverage.** The fictional sample dataset is included in the repository for a repeatable offline evaluation; the large Maharashtra OSM extracts and generated road graph must be imported separately.
+
+### Reviewer path
+
+1. Follow the local [quick start](#quick-start-5-minutes-demo-data) to build the frontend, start the backend and seed **fictional** sample data.
+2. Sign in as the admin user created during setup. Explore **Coverage map → Golden-hour gaps → Dispatch → Hospitals → What-if planner**.
+3. Read [HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md) for evidence, evaluation context, honest limitations and how the optional pitch/demo deliverables relate to this repository.
+4. To reproduce the *Maharashtra* case, supply the required OSM extract and hospital records, follow [real-data import](#using-real-data-for-a-state) and recompute coverage; this is a separate, data-intensive path.
 
 ---
 
-## Contents
-1. [Quick start (5 minutes, demo data)](#quick-start-5-minutes-demo-data)
-2. [Using real data for a state](#using-real-data-for-a-state)
-3. [Configuration](#configuration)
-4. [Running with PostgreSQL](#running-with-postgresql)
-5. [Deployment with Docker](#deployment-with-docker)
-6. [Testing](#testing)
-7. [Project structure](#project-structure)
-8. [How it works](#how-it-works)
-9. [Known limitations](#known-limitations)
+## Screenshots (fictional sample dataset)
 
-Further documentation: [Architecture](docs/ARCHITECTURE.md) · [API reference](docs/API.md) · [Test report](docs/TESTING.md) · OpenAPI spec: `docs/openapi.json`, plus live interactive docs at `/docs` when the server runs.
+| Coverage | Dispatch | What-if |
+|---|---|---|
+| ![Coverage](docs/screenshots/coverage.png) | ![Dispatch](docs/screenshots/dispatch.png) | ![What-if](docs/screenshots/what_if.png) |
+
+Screenshots bundled here use sample data. They are not the same as the Maharashtra results in the pitch.
 
 ---
 
