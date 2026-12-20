@@ -1,0 +1,2 @@
+id,name,address,district,phone,lat,lon,emergency_24x7,has_ct,has_xray,general_surgery,neurosurgery,orthopaedics,scheme_designated,data_confidence,source,notes
+,Example District Hospital,Main Road,,,18.5204,73.8567,yes,yes,yes,yes,no,yes,unknown,unverified,State health department list,Replace this example row

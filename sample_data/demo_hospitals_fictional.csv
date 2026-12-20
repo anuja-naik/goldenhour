@@ -1,0 +1,13 @@
+id,name,address,district,phone,lat,lon,emergency_24x7,has_ct,has_xray,general_surgery,neurosurgery,orthopaedics,scheme_designated,data_confidence,source,notes
+,Demo City Trauma Centre,Demo City (fictional demo location),,,18.524000,70.506000,yes,yes,yes,yes,yes,yes,yes,verified,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Demo City Private Hospital,Demo City (fictional demo location),,,18.514000,70.496000,yes,yes,yes,yes,no,yes,no,verified,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Demo City Clinic,Demo City (fictional demo location),,,18.522000,70.492000,yes,no,no,no,no,no,unknown,unverified,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Arvali Sub-District Hospital,Arvali (fictional demo location),,,18.553000,70.052000,yes,no,yes,yes,no,no,yes,verified,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Chandpur General Hospital,Chandpur (fictional demo location),,,18.947000,70.484000,yes,yes,yes,yes,no,yes,yes,unverified,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Dongri Primary Health Centre,Dongri (fictional demo location),,,19.252000,70.452000,yes,no,no,no,no,no,yes,verified,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Ekvira Rural Hospital,Ekvira (fictional demo location),,,18.103000,70.517000,yes,no,yes,yes,no,no,unknown,low,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Fulgaon Health Centre,Fulgaon (fictional demo location),,,17.752000,70.553000,yes,no,no,no,no,no,unknown,unverified,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Hirapur District Hospital,Hirapur (fictional demo location),,,18.496000,71.298000,yes,yes,yes,yes,yes,no,unknown,low,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Indrapuri Nursing Home,Indrapuri (fictional demo location),,,18.902000,70.954000,no,no,yes,no,no,no,no,unverified,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Lonar Cottage Hospital,Lonar (fictional demo location),,,17.853000,71.101000,yes,no,yes,no,no,no,yes,verified,GoldenHour demo data (fictional),Fictional hospital for demo only
+,Bhimgad Clinic,Bhimgad (fictional demo location),,,18.478000,70.953000,yes,no,no,no,no,no,no,unverified,GoldenHour demo data (fictional),Fictional hospital for demo only

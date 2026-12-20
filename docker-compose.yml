@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: goldenhour
+      POSTGRES_USER: goldenhour
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goldenhour"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      args:
+        VITE_TILE_URL: ${VITE_TILE_URL:-https://tile.openstreetmap.org/{z}/{x}/{y}.png}
+        VITE_TILE_ATTRIBUTION: ${VITE_TILE_ATTRIBUTION:-&copy; OpenStreetMap contributors}
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://goldenhour:${POSTGRES_PASSWORD}@db:5432/goldenhour
+      DATA_DIR: /data
+    volumes:
+      - appdata:/data
+      - ./osm:/osm:ro   # put downloaded .osm.pbf / CSV / GeoJSON files here for import
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Optional: OSRM routing server. Prepare data first (see README), then start with:
+  #   docker compose --profile osrm up -d   and set ROUTER=osrm, OSRM_URL=http://osrm:5000 in .env
+  osrm:
+    profiles: ["osrm"]
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    command: osrm-routed --algorithm mld --max-table-size 10000 /osrm/region.osrm
+    volumes:
+      - ./osm/osrm:/osrm
+
+volumes:
+  pgdata:
+  appdata:
