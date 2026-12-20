@@ -22,14 +22,20 @@ export function DispatchPage() {
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState(0);
   const history = useAsync(() => api.dispatchHistory(10), []);
-  const network = useAsync(() => api.segments().catch(() => null), []);
+  // For real maps, the tile layer already shows roads; drawing tens of thousands of segments can freeze the browser.
+  // Keep the highway overlay only for the fictional demo region.
+  const status = useAsync(() => api.network().catch(() => null), []);
+  const isSample = !!(status.data?.is_sample ?? status.data?.is_demo);
+  const network = useAsync(() => (isSample ? api.segments().catch(() => null) : Promise.resolve(null)), [isSample]);
 
   const point = lat && lon && !isNaN(+lat) && !isNaN(+lon) ? ([+lat, +lon] as [number, number]) : null;
 
   const initialBounds = useMemo(() => {
+    const bbox = status.data?.bbox;
+    if (!isSample && bbox) return boundsOf([[bbox[0], bbox[1]], [bbox[2], bbox[3]]]);
     const f = network.data?.features;
     return f?.length ? boundsOf(f.flatMap((x) => x.geometry.coordinates.map(([a, b]) => [b, a] as [number, number]))) : null;
-  }, [network.data]);
+  }, [network.data, status.data, isSample]);
 
   const resultBounds = useMemo(() => {
     if (!result) return null;
