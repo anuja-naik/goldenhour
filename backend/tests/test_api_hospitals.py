@@ -103,3 +103,13 @@ def test_csv_import_export(client, auth):
     assert client.post("/api/hospitals/import", files={"file": ("h.csv", csv_text, "text/csv")},
                        headers=auth("dispatcher")).status_code == 403
     client.delete(f"/api/hospitals/{found[0]['id']}", headers=h)
+
+
+def test_osm_phone_tag_is_capped_to_model_limit():
+    from app.services.hospitals_io import PHONE_MAX, _fit_phone
+    value = _fit_phone("02222611667; 02222611654; 02222611632; 02222611688; 02222611699")
+    assert value is not None and len(value) <= PHONE_MAX
+    assert value.startswith("02222611667; 02222611654")
+    assert _fit_phone(None) is None
+    assert _fit_phone("123") == "123"
+    assert len(_fit_phone("9" * 80)) == PHONE_MAX
