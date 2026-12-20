@@ -24,7 +24,12 @@ export function CoveragePage() {
   }, []);
   const run = latest.data;
   const segs = useAsync(() => (run ? api.segments(run.id) : Promise.resolve(null)), [run?.id]);
-  const hospitals = useAsync(() => api.hospitals({ limit: 5000 }), []);
+  // Draw only hospitals tagged with an emergency level; the register still lists all facilities.
+  const hospitals = useAsync(async () => {
+    const pages = await Promise.all((["L1", "L2", "L3"] as const).map((level) => api.hospitals({ level, limit: 5000 })));
+    const items = pages.flatMap((page) => page.items);
+    return { items, total: items.length };
+  }, []);
 
   const [show, setShow] = useState<Record<Band, boolean>>({ green: true, amber: true, red: true, unreachable: true });
   const [showHosp, setShowHosp] = useState(true);
