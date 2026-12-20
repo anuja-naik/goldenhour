@@ -130,6 +130,23 @@ def template_csv() -> str:
     return buf.getvalue()
 
 
+PHONE_MAX = 50  # matches Hospital.phone / HospitalOut.phone
+
+def _fit_phone(raw: str | None) -> str | None:
+    """Trim semicolon-separated OpenStreetMap phone tags to the database field size."""
+    if not raw:
+        return None
+    out = ""
+    for part in (x.strip() for x in raw.split(";")):
+        if not part:
+            continue
+        candidate = part if not out else f"{out}; {part}"
+        if len(candidate) > PHONE_MAX:
+            break
+        out = candidate
+    return out or raw[:PHONE_MAX]
+
+
 class _OsmHospitals(osmium.SimpleHandler):
     def __init__(self):
         super().__init__()
@@ -142,7 +159,7 @@ class _OsmHospitals(osmium.SimpleHandler):
         if not name:
             return
         self.found.append({"osm_id": f"{kind}/{oid}", "name": name, "lat": lat, "lon": lon,
-                           "phone": tags.get("phone") or tags.get("contact:phone"),
+                           "phone": _fit_phone(tags.get("phone") or tags.get("contact:phone")),
                            "address": tags.get("addr:full") or tags.get("addr:city"),
                            "emergency_24x7": tags.get("emergency") == "yes"})
 
@@ -175,6 +192,7 @@ def import_osm_hospitals(db: Session, osm_file: str | Path) -> dict:
         cur = by_osm.get(f["osm_id"])
         if cur:
             cur.name, cur.lat, cur.lon = f["name"][:255], f["lat"], f["lon"]
+            cur.phone = f["phone"] if f["phone"] is not None else (cur.phone[:PHONE_MAX] if cur.phone else None)
             updated += 1
             continue
         db.add(Hospital(osm_id=f["osm_id"], name=f["name"][:255], lat=f["lat"], lon=f["lon"], phone=f["phone"],
